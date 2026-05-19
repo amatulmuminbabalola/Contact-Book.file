@@ -83,8 +83,8 @@ public class ContactManager : IContactManager
         contacts.Add(contact);
         Save();
         Console.WriteLine("Phone number added successfully!");
-        
-        
+
+
     }
 
     public List<Contact> GetAll()
@@ -100,7 +100,7 @@ public class ContactManager : IContactManager
         {
             Console.Write("New Name");
             string newName = Console.ReadLine()!;
-        if(!string.IsNullOrWhiteSpace(newName))
+            if (!string.IsNullOrWhiteSpace(newName))
             {
                 contact.Name = newName;
             }
@@ -148,21 +148,27 @@ public class ContactManager : IContactManager
         File.WriteAllLines(filePath, lines);
     }
 
-    public void Load()
+    public void Load(string line)
     {
-        if (!File.Exists(filePath)) return;
+        // if (!File.Exists(filePath)) return;
 
-        var lines = File.ReadAllLines(filePath);
-
-        foreach (var line in lines)
+        var contact = Contact.FromString(line);
+        if (contact != null)
         {
-            contacts.Add(Contact.FromString(line));
+            contacts.Add(contact);
         }
+
+        // var lines = File.ReadAllLines(filePath);
+
+        // foreach (var line in lines)
+        // {
+        //     contacts.Add(Contact.FromString(line));
+        // }
     }
 
     public void AddContact(Contact contact)
     {
-         contacts.Add(contact);
+        contacts.Add(contact);
     }
 
     public List<Contact> GetAllContacts()
@@ -172,28 +178,90 @@ public class ContactManager : IContactManager
 
     public void SaveToFile()
     {
-        
-    using (StreamWriter writer = new StreamWriter(filePath))
-    {
-        foreach (var contact in contacts)
+
+        using (StreamWriter writer = new StreamWriter(filePath))
         {
-            writer.WriteLine(contact.ToString());
+            foreach (var contact in contacts)
+            {
+                writer.WriteLine(contact.ToString());
+            }
         }
-    }
     }
     public void LoadFromFile()
     {
-    if (File.Exists(filePath))
-    {
-
-        var lines = File.ReadAllLines(filePath);
-
-        foreach (var line in lines)
+        if (File.Exists(filePath))
         {
-            contacts.Add(Contact.FromString(line));
+
+            var lines = File.ReadAllLines(filePath);
+
+            foreach (var line in lines)
+            {
+                contacts.Add(Contact.FromString(line));
+            }
+        }
+
+    }
+
+    public void AddBulkContacts(List<Contact> newContacts)
+    {
+        contacts.AddRange(newContacts);
+        Save();
+
+        Console.WriteLine("Bulk contacts added successfully!");
+    }
+
+    public Contact ViewContactById(int id)
+    {
+        return contacts.FirstOrDefault(c => c.Id == id)!;
+    }
+
+
+    public void UpdateById(int id)
+    {
+        var contact = contacts.FirstOrDefault(c => c.Id == id);
+
+        if (contact != null)
+        {
+            Console.Write("New Name: ");
+            contact.Name = Console.ReadLine()!;
+
+            Console.Write("New Phone: ");
+            contact.Phone = Console.ReadLine()!;
+
+            Console.Write("New Email: ");
+            contact.Email = Console.ReadLine()!;
+
+            SaveToFile();
+
+            Console.WriteLine("Updated successfully!");
+        }
+        else
+        {
+            Console.WriteLine("Contact not found!");
         }
     }
 
+    public void DeleteById(int id)
+    {
+        var contact = contacts.FirstOrDefault(c => c.Id == id);
+
+        if (contact != null)
+        {
+            contacts.Remove(contact);
+
+            SaveToFile();
+
+            Console.WriteLine("Deleted successfully!");
+        }
+        else
+        {
+            Console.WriteLine("Contact not found!");
+        }
+    }
+
+    public Contact CreateContact()
+    {
+        throw new NotImplementedException();
     }
 }
 

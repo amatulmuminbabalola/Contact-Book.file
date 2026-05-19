@@ -1,28 +1,44 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+// MODEL
 public class Contact
 {
-    public string Name { get; set; } 
+    public int Id { get; set; }
+    public string Name { get; set; }
     public string Phone { get; set; }
     public string Email { get; set; }
 
-
-
-
-    // convert obj to text (for saving)
     public override string ToString()
     {
-        return $"{Name},{Phone},{Email}";
+        return $"{Id},{Name},{Phone},{Email}";
     }
 
-    //Convert from text to obj (for loading)
     public static Contact FromString(string line)
     {
         var parts = line.Split(',');
+
+        if (parts.Length != 4)
+        {
+            Console.WriteLine("Invalid contact format.");
+            return null!;
+        }
+
+        int id;
+
+        if (!int.TryParse(parts[0], out id))
+        {
+            Console.WriteLine("Invalid ID format.");
+            return null!;
+        }
+
         return new Contact
         {
+            Id = id,
             Name = parts[0],
             Phone = parts[1],
             Email = parts[2]
         };
     }
-
 }
